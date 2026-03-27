@@ -1,0 +1,91 @@
+# Cloudflare Workers 配置文件
+# 文档: https://developers.cloudflare.com/workers/wrangler/configuration/
+
+name = "mail-worker"
+main = "src/index.js"
+compatibility_date = "2026-03-18"
+
+# 兼容性标志
+# 参考: https://developers.cloudflare.com/workers/configuration/compatibility-dates/
+compatibility_flags = ["nodejs_compat"]
+
+# 环境变量
+[vars]
+ENV = "production"
+
+# ============================================
+# KV 命名空间绑定
+# 用于配置缓存、统计数据、幂等性检查等
+# ============================================
+[[kv_namespaces]]
+binding = "EMAIL_KV"
+id = "your_email_kv_id"  # 请替换为实际的 KV 命名空间 ID
+
+[[kv_namespaces]]
+binding = "MAIL_META_KV"
+id = "your_mail_meta_kv_id"  # 请替换为实际的 KV 命名空间 ID
+
+# ============================================
+# D1 数据库绑定
+# 用于持久化存储邮件记录、配置、告警等
+# ============================================
+[[d1_databases]]
+binding = "MAIL_DB"
+database_name = "mail_worker_db"
+database_id = "your_d1_database_id"  # 请替换为实际的 D1 数据库 ID
+
+# ============================================
+# R2 存储桶绑定
+# 用于存储原始邮件内容、附件等大文件
+# ============================================
+[[r2_buckets]]
+binding = "MAIL_RAW_BUCKET"
+bucket_name = "mail-worker-raw"  # 请替换为实际的 R2 存储桶名称
+
+# ============================================
+# Queue 绑定
+# 用于异步邮件发送队列
+# ============================================
+
+# 队列生产者
+[[queues.producers]]
+binding = "MAIL_QUEUE"
+queue = "mail-send-queue"
+
+# 队列消费者配置
+[[queues.consumers]]
+queue = "mail-send-queue"
+max_batch_size = 10          # 每批最多处理 10 条消息
+max_batch_timeout = 5        # 最多等待 5 秒批量处理
+max_retries = 5              # 最多重试 5 次
+dead_letter_queue = "mail-send-dlq"  # 死信队列名称
+
+# ============================================
+# 开发环境配置
+# ============================================
+[env.development]
+vars = { ENV = "development" }
+
+# ============================================
+# 预发布环境配置
+# ============================================
+[env.staging]
+vars = { ENV = "staging" }
+
+# ============================================
+# 生产环境配置
+# ============================================
+[env.production]
+vars = { ENV = "production" }
+
+# ============================================
+# 机密变量（需要通过 wrangler secret 设置）
+# 
+# 设置方式:
+#   wrangler secret put ADMIN_SECRET
+#   wrangler secret put SEND_API_KEY
+#   wrangler secret put RESEND_API_KEY
+#   wrangler secret put MS_TENANT_ID
+#   wrangler secret put MS_CLIENT_ID
+#   wrangler secret put MS_CLIENT_SECRET
+# ============================================

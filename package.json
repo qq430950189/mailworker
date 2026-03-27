@@ -1,0 +1,11 @@
+{
+  "name": "mail-worker",
+  "type": "module",
+  "version": "1.0.0",
+  "dependencies": {
+    "worker-mailer": "^1.2.1"
+  },
+  "devDependencies": {
+    "@cloudflare/workers-types": "^4.20260317.1"
+  }
+}

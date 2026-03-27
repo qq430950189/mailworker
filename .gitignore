@@ -1,0 +1,34 @@
+# --- 依赖与包管理器 ---
+node_modules/
+.npm
+.eslintcache
+
+# --- 编译与构建产物 ---
+# 如果你使用 TypeScript 或 Webpack/Esbuild，通常会生成这个目录
+dist/
+out/
+.next/
+
+# --- Wrangler 特有目录 ---
+# 包含本地开发时的状态、缓存和持久化数据（如本地 KV, D1, R2 模拟数据）
+.wrangler/
+.dev.vars
+# 如果你使用了特殊的本地配置文件
+wrangler.dev.toml
+
+# --- 环境与密钥 (非常重要！) ---
+# 绝对不要把包含 API Keys 或真实 Secret 的文件推送到 Git
+.env
+.env.local
+.env.*.local
+
+# --- 日志与调试 ---
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+logs/
+*.log
+
+# --- 系统文件 ---
+.DS_Store
+Thumbs.db
